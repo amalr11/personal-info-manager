@@ -14,3 +14,43 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 });
 
 loadUser();
+
+const entryForm = document.getElementById("entryForm");
+const entryList = document.getElementById("entryList");
+const message = document.getElementById("message");
+
+async function loadEntries() {
+  const response = await fetch("/entries");
+  if (!response.ok) return;
+  const entries = await response.json();
+
+  entryList.replaceChildren();
+  for (const entry of entries) {
+    const li = document.createElement("li");
+    li.textContent = `${entry.title} (${entry.category}): ${entry.value}`;
+    entryList.appendChild(li);
+  }
+}
+
+entryForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const response = await fetch("/entries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: document.getElementById("title").value,
+      category: document.getElementById("category").value,
+      value: document.getElementById("value").value
+    })
+  });
+  const data = await response.json();
+  message.textContent = data.message;
+
+  if (response.ok) {
+    entryForm.reset();
+    loadEntries();
+  }
+});
+
+loadEntries();
