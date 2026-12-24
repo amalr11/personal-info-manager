@@ -14,6 +14,9 @@ async function send(url) {
     });
     const data = await response.json();
     message.textContent = data.message;
+    if(url==="/login"&&response.ok){
+        window.location.href="/dashboard.html";
+    }
   } catch (error) {
     message.textContent = "Could not reach the server";
   }
