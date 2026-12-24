@@ -67,6 +67,27 @@ app.post("/login",async(req,res,next)=>{
     });
 });
 
+function requireLogin(req, res, next) {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Please log in first" });
+  }
+  next();
+}
+
+app.get("/me", requireLogin, (req, res) => {
+  const user = db.prepare("SELECT username FROM users WHERE id = ?")
+    .get(req.session.userId);
+  res.json(user);
+});
+
+app.post("/logout", requireLogin, (req, res, next) => {
+  req.session.destroy((error) => {
+    if (error) return next(error);
+    res.clearCookie("connect.sid");
+    res.json({ message: "Logged out" });
+  });
+});
+
 app.listen(PORT,(error)=>{
     if(error) throw error;
     console.log(`Server running at http://localhost:${PORT}`);
