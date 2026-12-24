@@ -88,6 +88,37 @@ app.post("/logout", requireLogin, (req, res, next) => {
   });
 });
 
+app.post("/entries", requireLogin, (req, res) => {
+  const { title, category, value } = req.body || {};
+
+  if (typeof title !== "string" || typeof category !== "string" || typeof value !== "string") {
+    return res.status(400).json({ message: "All fields are required" });
+  }
+
+  const t = title.trim();
+  const c = category.trim();
+  const v = value.trim();
+
+  if (!t || !c || !v) {
+    return res.status(400).json({ message: "Fields cannot be empty" });
+  }
+
+  if (t.length > 100 || c.length > 50 || v.length > 500) {
+    return res.status(400).json({ message: "Input is too long" });
+  }
+
+  db.prepare("INSERT INTO entries (user_id, title, category, value) VALUES (?, ?, ?, ?)")
+    .run(req.session.userId, t, c, v);
+
+  res.status(201).json({ message: "Entry saved" });
+});
+
+app.get("/entries", requireLogin, (req, res) => {
+  const entries = db.prepare("SELECT id, title, category, value FROM entries WHERE user_id = ? ORDER BY id DESC")
+    .all(req.session.userId);
+  res.json(entries);
+});
+
 app.listen(PORT,(error)=>{
     if(error) throw error;
     console.log(`Server running at http://localhost:${PORT}`);
