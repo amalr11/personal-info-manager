@@ -88,29 +88,41 @@ app.post("/logout", requireLogin, (req, res, next) => {
   });
 });
 
-app.post("/entries", requireLogin, (req, res) => {
-  const { title, category, value } = req.body || {};
+const CATEGORIES = ["Identity", "Education", "Banking", "Other"];
 
+function readEntry(body) {
+  const { title, category, value } = body || {};
   if (typeof title !== "string" || typeof category !== "string" || typeof value !== "string") {
-    return res.status(400).json({ message: "All fields are required" });
+    return { error: "All fields are required" };
   }
-
   const t = title.trim();
   const c = category.trim();
   const v = value.trim();
+  if (!t || !v) return { error: "Fields cannot be empty" };
+  if (!CATEGORIES.includes(c)) return { error: "Invalid category" };
+  if (t.length > 100 || v.length > 500) return { error: "Input is too long" };
+  return { t, c, v };
+}
 
-  if (!t || !c || !v) {
-    return res.status(400).json({ message: "Fields cannot be empty" });
-  }
-
-  if (t.length > 100 || c.length > 50 || v.length > 500) {
-    return res.status(400).json({ message: "Input is too long" });
-  }
+app.post("/entries", requireLogin, (req, res) => {
+const { error, t, c, v } = readEntry(req.body);
+  if (error) return res.status(400).json({ message: error });
 
   db.prepare("INSERT INTO entries (user_id, title, category, value) VALUES (?, ?, ?, ?)")
     .run(req.session.userId, t, c, v);
 
   res.status(201).json({ message: "Entry saved" });
+});
+
+app.put("/entries/:id", requireLogin, (req, res) => {
+  const { error, t, c, v } = readEntry(req.body);
+  if (error) return res.status(400).json({ message: error });
+
+  const result = db.prepare("UPDATE entries SET title = ?, category = ?, value = ? WHERE id = ? AND user_id = ?")
+    .run(t, c, v, req.params.id, req.session.userId);
+
+  if (result.changes === 0) return res.status(404).json({ message: "Entry not found" });
+  res.json({ message: "Entry updated" });
 });
 
 app.get("/entries", requireLogin, (req, res) => {
