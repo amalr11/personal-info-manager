@@ -28,6 +28,16 @@ async function loadEntries() {
   for (const entry of entries) {
     const li = document.createElement("li");
     li.textContent = `${entry.title} (${entry.category}): ${entry.value}`;
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", async () => {
+      if (!confirm("Delete this entry?")) return;
+      const response = await fetch(`/entries/${entry.id}`, { method: "DELETE" });
+      const data = await response.json();
+      message.textContent = data.message;
+      loadEntries();
+    });
+    li.appendChild(deleteBtn);
     entryList.appendChild(li);
   }
 }

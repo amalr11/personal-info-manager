@@ -119,6 +119,16 @@ app.get("/entries", requireLogin, (req, res) => {
   res.json(entries);
 });
 
+app.delete("/entries/:id", requireLogin, (req, res) => {
+  const result = db.prepare("DELETE FROM entries WHERE id = ? AND user_id = ?")
+    .run(req.params.id, req.session.userId);
+
+  if (result.changes === 0) {
+    return res.status(404).json({ message: "Entry not found" });
+  }
+  res.json({ message: "Entry deleted" });
+});
+
 app.listen(PORT,(error)=>{
     if(error) throw error;
     console.log(`Server running at http://localhost:${PORT}`);
