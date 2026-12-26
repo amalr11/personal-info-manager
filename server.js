@@ -5,6 +5,7 @@ const express=require("express");
 const path=require("path");
 const session=require("express-session");
 process.loadEnvFile(path.join(__dirname,".env"));
+const { encrypt, decrypt } = require("./encryption");
 if(!process.env.SESSION_SECRET){
     throw new Error ("SESSION_SECRET is missing from .env");
 }
@@ -109,7 +110,7 @@ const { error, t, c, v } = readEntry(req.body);
   if (error) return res.status(400).json({ message: error });
 
   db.prepare("INSERT INTO entries (user_id, title, category, value) VALUES (?, ?, ?, ?)")
-    .run(req.session.userId, t, c, v);
+    .run(req.session.userId, t, c, encrypt(v));
 
   res.status(201).json({ message: "Entry saved" });
 });
@@ -119,7 +120,7 @@ app.put("/entries/:id", requireLogin, (req, res) => {
   if (error) return res.status(400).json({ message: error });
 
   const result = db.prepare("UPDATE entries SET title = ?, category = ?, value = ? WHERE id = ? AND user_id = ?")
-    .run(t, c, v, req.params.id, req.session.userId);
+    .run(t, c, encrypt(v), req.params.id, req.session.userId);
 
   if (result.changes === 0) return res.status(404).json({ message: "Entry not found" });
   res.json({ message: "Entry updated" });
@@ -128,7 +129,7 @@ app.put("/entries/:id", requireLogin, (req, res) => {
 app.get("/entries", requireLogin, (req, res) => {
   const entries = db.prepare("SELECT id, title, category, value FROM entries WHERE user_id = ? ORDER BY id DESC")
     .all(req.session.userId);
-  res.json(entries);
+  res.json(entries.map((entry) => ({ ...entry, value: decrypt(entry.value) })));
 });
 
 app.delete("/entries/:id", requireLogin, (req, res) => {
