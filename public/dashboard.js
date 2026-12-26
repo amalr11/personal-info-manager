@@ -40,7 +40,28 @@ function renderEntries() {
   entryList.replaceChildren();
   for (const entry of shown) {
     const li = document.createElement("li");
-    li.textContent = `${entry.title} (${entry.category}): ${entry.value}`;
+    const hidden = "••••••••";
+    const label = document.createElement("span");
+    label.textContent = `${entry.title} (${entry.category}): ${hidden}`;
+    li.appendChild(label);
+
+    let visible = false;
+    const showBtn = document.createElement("button");
+    showBtn.textContent = "Show";
+    showBtn.addEventListener("click", () => {
+      visible = !visible;
+      label.textContent = `${entry.title} (${entry.category}): ${visible ? entry.value : hidden}`;
+      showBtn.textContent = visible ? "Hide" : "Show";
+    });
+    li.appendChild(showBtn);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.textContent = "Copy";
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(entry.value);
+      message.textContent = "Copied to clipboard";
+    });
+    li.appendChild(copyBtn);
 
     const editBtn = document.createElement("button");
     editBtn.textContent = "Edit";
