@@ -1,0 +1,73 @@
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+h1 {
+  text-align: center;
+  color: #38bdf8;
+}
+p {
+  text-align: center;
+  color: #94a3b8;
+}
+form, li {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+}
+form {
+  padding: 24px;
+  margin-bottom: 24px;
+}
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  margin: 6px 0 12px;
+  font: inherit;
+  color: inherit;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+input:focus, select:focus {
+  outline: 2px solid #38bdf8;
+}
+button {
+  padding: 9px 18px;
+  margin: 4px 6px 0 0;
+  font: inherit;
+  font-weight: 600;
+  color: #0f172a;
+  background: #38bdf8;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.15);
+}
+#registerBtn, #logoutBtn, li button {
+  background: #334155;
+  color: #e2e8f0;
+}
+li button:last-child {
+  background: #dc2626;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  padding: 16px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+li span {
+  display: block;
+  margin-bottom: 8px;
+}
