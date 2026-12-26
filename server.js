@@ -142,6 +142,14 @@ app.delete("/entries/:id", requireLogin, (req, res) => {
   res.json({ message: "Entry deleted" });
 });
 
+app.use((error, req, res, next) => {
+  console.error(error);
+  const status = error.status || 500;
+  res.status(status).json({
+    message: status === 500 ? "Something went wrong" : "Invalid request"
+  });
+});
+
 app.listen(PORT,(error)=>{
     if(error) throw error;
     console.log(`Server running at http://localhost:${PORT}`);
