@@ -19,16 +19,29 @@ const entryForm = document.getElementById("entryForm");
 const entryList = document.getElementById("entryList");
 const message = document.getElementById("message");
 let editingId = null;
+let allEntries = [];
 
 async function loadEntries() {
   const response = await fetch("/entries");
   if (!response.ok) return;
-  const entries = await response.json();
+  allEntries = await response.json();
+  renderEntries();
+}
+
+function renderEntries() {
+  const text = document.getElementById("search").value.trim().toLowerCase();
+  const category = document.getElementById("filter").value;
+
+  const shown = allEntries.filter((entry) =>
+    entry.title.toLowerCase().includes(text) &&
+    (category === "" || entry.category === category)
+  );
 
   entryList.replaceChildren();
-  for (const entry of entries) {
+  for (const entry of shown) {
     const li = document.createElement("li");
     li.textContent = `${entry.title} (${entry.category}): ${entry.value}`;
+
     const editBtn = document.createElement("button");
     editBtn.textContent = "Edit";
     editBtn.addEventListener("click", () => {
@@ -39,6 +52,7 @@ async function loadEntries() {
       message.textContent = "Editing: change the fields and press Save";
     });
     li.appendChild(editBtn);
+
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete";
     deleteBtn.addEventListener("click", async () => {
@@ -53,6 +67,7 @@ async function loadEntries() {
       loadEntries();
     });
     li.appendChild(deleteBtn);
+
     entryList.appendChild(li);
   }
 }
@@ -79,5 +94,8 @@ entryForm.addEventListener("submit", async (event) => {
     loadEntries();
   }
 });
+
+document.getElementById("search").addEventListener("input", renderEntries);
+document.getElementById("filter").addEventListener("change", renderEntries);
 
 loadEntries();
